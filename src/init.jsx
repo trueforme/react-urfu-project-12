@@ -1,10 +1,16 @@
 import { createContext } from 'react';
 import { Anchor, Container, MantineProvider, Title } from '@mantine/core';
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import '@mantine/core/styles.css';
 import LoginPage from './pages/LoginPage.jsx';
+import { useAuthStore } from './stores/auth.js';
 
 export const SocketContext = createContext(null);
+
+function ChatPage() {
+  const token = useAuthStore((state) => state.token);
+  return token ? <Title order={1}>Чат</Title> : <Navigate to="/login" replace />;
+}
 
 export default async function init(socket) {
   return (
@@ -13,12 +19,7 @@ export default async function init(socket) {
         <BrowserRouter>
           <Container component="main" py="xl">
             <Routes>
-              <Route path="/" element={(
-                <>
-                  <Title order={1}>Чат</Title>
-                  <Anchor component={Link} to="/login">Войти</Anchor>
-                </>
-              )} />
+              <Route path="/" element={<ChatPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="*" element={(
                 <>
