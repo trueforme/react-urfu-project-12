@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Alert, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { hasLength, useForm } from '@mantine/form';
+import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { channelNameLength, isChannelNameTaken } from '../channelNames.js';
@@ -25,6 +26,14 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
   const mutation = useMutation({
     mutationFn: changeChannel,
     networkMode: 'always',
+    onSuccess: () => {
+      notifications.show({
+        color: 'green',
+        role: 'status',
+        message: t(`notifications.channel.${action}`),
+        closeButtonProps: { 'aria-label': t('common.close') },
+      });
+    },
     onError: (error) => {
       if (error.status === 409) form.setFieldError('name', duplicateError);
       input.current?.focus();

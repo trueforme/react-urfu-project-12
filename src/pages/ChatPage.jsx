@@ -6,6 +6,7 @@ import { useForm } from '@mantine/form';
 import { useTranslation } from 'react-i18next';
 import ChannelList from '../components/ChannelList.jsx';
 import { useChat } from '../hooks/useChat.js';
+import { useErrorNotification } from '../hooks/useErrorNotification.js';
 import { useChatStore } from '../stores/chat.js';
 
 function MessageForm({ channelId, sendMessage, ready }) {
@@ -69,10 +70,12 @@ export default function ChatPage() {
   const { t } = useTranslation();
   const { channels, messages, sendMessage, changeChannel, ready } = useChat();
   const currentChannelId = useChatStore((state) => state.currentChannelId);
+  const loadFailed = channels.isError || messages.isError;
+  useErrorNotification('chat.loadFailed', ready && loadFailed);
 
   const status = !ready ? (
     <Alert color="yellow" role="status">{t('common.reconnecting')}</Alert>
-  ) : (channels.isError || messages.isError) && (
+  ) : loadFailed && (
     <Alert color="red" title={t('chat.loadFailed')}>
       <Button onClick={() => {
         if (channels.isError) channels.refetch();

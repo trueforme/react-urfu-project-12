@@ -1,10 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useNetwork } from '@mantine/hooks';
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { SocketContext } from '../components/SocketProvider.jsx';
 import { useAuthStore } from '../stores/auth.js';
 import { useChatStore } from '../stores/chat.js';
-
-export const SocketContext = createContext(null);
 
 async function request(resource, token, { method = 'GET', signal, data } = {}) {
   const timeout = AbortSignal.timeout(15000);
@@ -65,11 +63,8 @@ function useChatQuery(resource, ready) {
 export function useChat() {
   const token = useAuthStore((state) => state.token);
   const username = useAuthStore((state) => state.username);
-  const socket = useContext(SocketContext);
+  const { socket, ready } = useContext(SocketContext);
   const queryClient = useQueryClient();
-  const { online } = useNetwork();
-  const [connected, setConnected] = useState(socket.connected);
-  const ready = online && connected;
   const [channels, updateChannels] = useChatQuery('channels', ready);
   const [messages, updateMessages] = useChatQuery('messages', ready);
 
@@ -88,20 +83,15 @@ export function useChat() {
   }), [updateChannels, updateMessages]);
 
   useEffect(() => {
-    const listeners = {
-      ...events,
-      connect: () => setConnected(true),
-      disconnect: () => {
-        setConnected(false);
-        queryClient.cancelQueries({ queryKey: ['chat', username] });
-      },
-    };
-    Object.entries(listeners).forEach(([event, handler]) => socket.on(event, handler));
-    setConnected(socket.connected);
+    if (!ready) queryClient.cancelQueries({ queryKey: ['chat', username] });
+  }, [ready, username, queryClient]);
+
+  useEffect(() => {
+    Object.entries(events).forEach(([event, handler]) => socket.on(event, handler));
     return () => {
-      Object.entries(listeners).forEach(([event, handler]) => socket.off(event, handler));
+      Object.entries(events).forEach(([event, handler]) => socket.off(event, handler));
     };
-  }, [socket, username, queryClient, events]);
+  }, [socket, events]);
 
   const sendMessage = async (channelId, body) => {
     const message = await request('messages', token, {

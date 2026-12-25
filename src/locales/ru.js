@@ -12,6 +12,14 @@ export default {
     title: '404 — Страница не найдена',
     home: 'На главную',
   },
+  notifications: {
+    networkError: 'Ошибка сети',
+    channel: {
+      create: 'Канал создан',
+      rename: 'Канал переименован',
+      remove: 'Канал удалён',
+    },
+  },
   auth: {
     loginTitle: 'Вход',
     signupTitle: 'Регистрация',
