@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: react-urfu-project-12
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "22.23.5"
+      - key: VITE_SENTRY_DSN
+        sync: false

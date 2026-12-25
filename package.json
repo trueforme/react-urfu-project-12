@@ -17,6 +17,7 @@
     "@mantine/form": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@mantine/notifications": "^9.9.1",
+    "@sentry/react": "^11.29.0",
     "@tanstack/react-query": "^5.108.9",
     "fastify": "^5.12.10",
     "i18next": "^27.2.16",

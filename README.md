@@ -41,6 +41,22 @@ make start
 
 Сервер хранит данные в памяти. После перезапуска история очищается, а тестового пользователя нужно создать заново.
 
+## Мониторинг ошибок
+
+Клиент использует [Sentry SDK для React](https://docs.sentry.io/platforms/javascript/guides/react/). Он собирает необработанные ошибки браузера и ошибки React. Подходит клиентский DSN проекта в Sentry или [Bugsink](https://www.bugsink.com/docs/quickstart/).
+
+Для локального запуска скопируйте `.env.example` в `.env.local` и задайте `VITE_SENTRY_DSN`. Значение попадает в браузерную сборку, поэтому используйте только публичный DSN. Без него мониторинг отключён. После изменения переменной перезапустите Vite или заново выполните `npm run build`.
+
+## Публикация на Render
+
+В [Render Blueprints](https://dashboard.render.com/blueprints) подключите репозиторий с файлом [render.yaml](./render.yaml) и при создании сервиса укажите `VITE_SENTRY_DSN`. Для опубликованного приложения нужен доступный из браузеров пользователей HTTPS-адрес коллектора. Один веб-сервис запускает Fastify и обслуживает интерфейс, API и Socket.IO.
+
+Для проверки откройте опубликованный чат и выполните в консоли браузера команду ниже. В разделе Issues проекта должна появиться ошибка `Hexlet Chat monitoring check` с окружением `production`.
+
+```js
+window.dispatchEvent(new ErrorEvent('error', { error: new Error('Hexlet Chat monitoring check') }));
+```
+
 ---
 
 <details>
