@@ -59,6 +59,7 @@ export default {
     title: 'Каналы',
     empty: 'Нет доступных каналов',
     label: '# {{name}}',
+    prefix: '#',
     addIcon: '+',
     menuIcon: '⋯',
     manage: 'Управление каналом',

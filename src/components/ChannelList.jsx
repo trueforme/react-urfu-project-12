@@ -36,12 +36,14 @@ export default function ChannelList({ channels, activeId, onOpen, ready }) {
                 miw={0}
                 px="xs"
                 justify="start"
+                leftSection={t('channels.prefix')}
+                aria-label={t('channels.label', { name })}
                 title={t('channels.label', { name })}
                 aria-pressed={id === activeId}
                 variant={id === activeId ? 'filled' : 'subtle'}
                 onClick={() => selectChannel(id)}
               >
-                <Text component="span" inherit truncate>{t('channels.label', { name })}</Text>
+                <Text component="span" inherit truncate>{name}</Text>
               </Button>
               {removable && (
                 <Menu position="bottom-end" width={180}>
