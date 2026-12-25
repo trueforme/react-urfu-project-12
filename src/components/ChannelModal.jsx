@@ -1,4 +1,3 @@
-import { useRef } from 'react';
 import { Alert, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { hasLength, useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
@@ -8,6 +7,7 @@ import { channelNameLength, isChannelNameTaken } from '../channelNames.js';
 import { cleanText } from '../profanity.js';
 import { useStores } from '../stores/index.js';
 import { useErrorNotification } from '../hooks/useErrorNotification.js';
+import wrapText from '../wrapText.jsx';
 
 export default function ChannelModal({ action, channel, channels, changeChannel, ready, onClose }) {
   const { t } = useTranslation();
@@ -15,7 +15,6 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
   const checkLength = hasLength(channelNameLength, t('validation.length', channelNameLength));
   const duplicateError = t('channels.duplicate');
   const removing = action === 'remove';
-  const input = useRef(null);
   const form = useForm({
     initialValues: { name: channel?.name ?? '' },
     validate: {
@@ -27,6 +26,7 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
     },
   });
 
+  const focusName = () => form.getInputNode('name')?.focus();
   const mutation = useMutation({
     mutationFn: changeChannel,
     networkMode: 'always',
@@ -40,7 +40,7 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
     },
     onError: (error) => {
       if (error.status === 409) form.setFieldError('name', duplicateError);
-      input.current?.focus();
+      focusName();
     },
   });
   const pending = mutation.isPending;
@@ -61,18 +61,17 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
       closeOnEscape={!pending}
       closeButtonProps={{ 'aria-label': t('common.close'), disabled: pending }}
     >
-      <form onSubmit={form.onSubmit(handleSubmit, () => input.current?.focus())}>
+      <form onSubmit={form.onSubmit(handleSubmit, focusName)}>
         <Stack>
           {removing ? (
-            <Text style={{ overflowWrap: 'anywhere' }}>
+            <Text>
               <Trans
                 i18nKey="channels.confirmRemoval"
-                values={{ channel: t('channels.label', { name: channel.name }) }}
+                components={{ channel: <strong>{wrapText(t('channels.label', { name: channel.name }))}</strong> }}
               />
             </Text>
           ) : (
             <TextInput
-              ref={input}
               label={t('channels.name')}
               name="name"
               autoComplete="off"

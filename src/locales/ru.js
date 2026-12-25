@@ -71,7 +71,7 @@ export default {
       remove: 'Удалить канал',
     },
     name: 'Имя канала',
-    confirmRemoval: 'Удалить канал <strong>{{channel}}</strong> и все его сообщения?',
+    confirmRemoval: 'Удалить канал <channel/> и все его сообщения?',
     duplicate: 'Канал с таким именем уже существует',
     changeFailed: 'Не удалось выполнить действие. Попробуйте ещё раз.',
     notFound: 'Канал не найден',

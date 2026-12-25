@@ -3,6 +3,7 @@ import Fastify from 'fastify';
 import chatServer from '@hexlet/chat-server';
 import { createInstance } from 'i18next';
 import i18nOptions from './src/locales/index.js';
+import apiRoutes from './src/apiRoutes.js';
 import { channelNameLength, isChannelNameTaken } from './src/channelNames.js';
 import { cleanText } from './src/profanity.js';
 
@@ -16,7 +17,7 @@ const { values } = parseArgs({
 
 const t = await createInstance().init(i18nOptions);
 const app = Fastify();
-const channelsUrl = '/api/v1/channels';
+const channelsUrl = apiRoutes.channels();
 let channelWrites = Promise.resolve();
 
 async function changeChannel(request, reply, handler) {
@@ -51,7 +52,7 @@ async function changeChannel(request, reply, handler) {
 
 app.addHook('preHandler', async (request) => {
   if (!['POST', 'PATCH'].includes(request.method)) return;
-  if (!request.routeOptions.url.startsWith('/api/v1/messages')) return;
+  if (!request.routeOptions.url.startsWith(apiRoutes.messages())) return;
   if (typeof request.body?.body === 'string') request.body.body = cleanText(request.body.body);
 });
 

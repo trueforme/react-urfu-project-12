@@ -1,4 +1,4 @@
-import { Anchor, Box, Button, Container, Group, Text } from '@mantine/core';
+import { Anchor, Box, Button, Container, Divider, Group, Text } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/index.js';
@@ -14,10 +14,10 @@ export default function Header() {
   };
 
   return (
-    <Box component="header" style={{ borderBottom: '1px solid var(--mantine-color-default-border)' }}>
+    <Box component="header">
       <Container py="sm">
         <Group wrap="nowrap" justify="space-between">
-          <Anchor component={Link} to="/" size="xl" fw={700} style={{ flexShrink: 0 }}>
+          <Anchor component={Link} to="/" size="xl" fw={700} flex="none">
             {t('common.brand')}
           </Anchor>
           {token && (
@@ -28,6 +28,7 @@ export default function Header() {
           )}
         </Group>
       </Container>
+      <Divider />
     </Box>
   );
 }

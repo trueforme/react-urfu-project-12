@@ -3,6 +3,7 @@ import { Alert, Anchor, Button, PasswordInput, Stack, Text, TextInput, Title } f
 import { hasLength, isNotEmpty, matchesField, useForm } from '@mantine/form';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
+import apiRoutes from '../apiRoutes.js';
 import { useAuthStore } from '../stores/index.js';
 import { useErrorNotification } from '../hooks/useErrorNotification.js';
 
@@ -46,7 +47,7 @@ export default function AuthPage({ signup = false }) {
     const controller = new AbortController();
     request.current = controller;
     try {
-      const response = await fetch(signup ? '/api/v1/signup' : '/api/v1/login', {
+      const response = await fetch(signup ? apiRoutes.signup() : apiRoutes.login(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),
@@ -73,19 +74,20 @@ export default function AuthPage({ signup = false }) {
     }
   };
 
+  const focusFirstError = (errors) => {
+    form.getInputNode(Object.keys(errors)[0])?.focus();
+  };
+
   return (
     <Stack maw={360} mx="auto">
       <Title order={1}>{t(signup ? 'auth.signupTitle' : 'auth.loginTitle')}</Title>
-      <form noValidate onSubmit={form.onSubmit(handleSubmit, (errors) => {
-        form.getInputNode(Object.keys(errors)[0])?.focus();
-      })}>
+      <form noValidate onSubmit={(event) => form.onSubmit(handleSubmit, focusFirstError)(event)}>
         <Stack>
           <TextInput
             label={t(signup ? 'auth.username' : 'auth.nickname')}
             withAsterisk={false}
             name="username"
             autoComplete="username"
-            autoFocus
             readOnly={form.submitting}
             required
             {...form.getInputProps('username')}

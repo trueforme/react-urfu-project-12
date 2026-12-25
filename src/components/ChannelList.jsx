@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ActionIcon, Button, Group, Menu, Paper, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
+import { ActionIcon, Button, Group, Menu, Paper, ScrollArea, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { useChatStore } from '../stores/index.js';
 
@@ -26,48 +26,50 @@ export default function ChannelList({ channels, activeId, onOpen, ready }) {
           <Text component="span" size="xl">{t('channels.addIcon')}</Text>
         </ActionIcon>
       </Group>
-      <Stack gap={4} mah={{ base: '25vh', sm: '60vh' }} style={{ overflowY: 'auto' }}>
-        {channels.map(({ id, name, removable }) => (
-          <Group key={id} gap={4} wrap="nowrap">
-            <Button
-              ref={id === activeId ? activeButton : null}
-              flex={1}
-              miw={0}
-              px="xs"
-              justify="start"
-              title={t('channels.label', { name })}
-              aria-pressed={id === activeId}
-              variant={id === activeId ? 'filled' : 'subtle'}
-              onClick={() => selectChannel(id)}
-            >
-              <Text component="span" inherit truncate>{t('channels.label', { name })}</Text>
-            </Button>
-            {removable && (
-              <Menu position="bottom-end" width={180}>
-                <Menu.Target>
-                  <ActionIcon
-                    size="lg"
-                    variant="subtle"
-                    title={t('channels.manageNamed', { name })}
-                    disabled={!ready}
-                  >
-                    <VisuallyHidden>{t('channels.manage')}</VisuallyHidden>
-                    <span aria-hidden="true">{t('channels.menuIcon')}</span>
-                  </ActionIcon>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item onClick={() => onOpen({ action: 'rename', channelId: id })}>
-                    {t('channels.rename')}
-                  </Menu.Item>
-                  <Menu.Item color="red" onClick={() => onOpen({ action: 'remove', channelId: id })}>
-                    {t('channels.remove')}
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
-            )}
-          </Group>
-        ))}
-      </Stack>
+      <ScrollArea.Autosize mah={{ base: '25vh', sm: '60vh' }} scrollbars="y">
+        <Stack gap={4} w={0} miw="100%">
+          {channels.map(({ id, name, removable }) => (
+            <Group key={id} gap={4} wrap="nowrap">
+              <Button
+                ref={id === activeId ? activeButton : null}
+                flex={1}
+                miw={0}
+                px="xs"
+                justify="start"
+                title={t('channels.label', { name })}
+                aria-pressed={id === activeId}
+                variant={id === activeId ? 'filled' : 'subtle'}
+                onClick={() => selectChannel(id)}
+              >
+                <Text component="span" inherit truncate>{t('channels.label', { name })}</Text>
+              </Button>
+              {removable && (
+                <Menu position="bottom-end" width={180}>
+                  <Menu.Target>
+                    <ActionIcon
+                      size="lg"
+                      variant="subtle"
+                      title={t('channels.manageNamed', { name })}
+                      disabled={!ready}
+                    >
+                      <VisuallyHidden>{t('channels.manage')}</VisuallyHidden>
+                      <span aria-hidden="true">{t('channels.menuIcon')}</span>
+                    </ActionIcon>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    <Menu.Item onClick={() => onOpen({ action: 'rename', channelId: id })}>
+                      {t('channels.rename')}
+                    </Menu.Item>
+                    <Menu.Item color="red" onClick={() => onOpen({ action: 'remove', channelId: id })}>
+                      {t('channels.remove')}
+                    </Menu.Item>
+                  </Menu.Dropdown>
+                </Menu>
+              )}
+            </Group>
+          ))}
+        </Stack>
+      </ScrollArea.Autosize>
     </Paper>
   );
 }

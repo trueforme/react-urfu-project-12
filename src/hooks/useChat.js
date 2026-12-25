@@ -1,13 +1,14 @@
 import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SocketContext } from '../components/SocketProvider.jsx';
+import apiRoutes from '../apiRoutes.js';
 import { cleanText } from '../profanity.js';
 import { useAuthStore, useStores } from '../stores/index.js';
 
-async function request(resource, auth, { method = 'GET', signal, data } = {}) {
+async function request(url, auth, { method = 'GET', signal, data } = {}) {
   const { token } = auth.getState();
   const timeout = AbortSignal.timeout(15000);
-  const response = await fetch(`/api/v1/${resource}`, {
+  const response = await fetch(url, {
     method,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -49,7 +50,7 @@ function useChatQuery(resource, ready) {
       const buffer = [];
       incoming.current = buffer;
       try {
-        const items = await request(resource, auth, { signal });
+        const items = await request(apiRoutes[resource](), auth, { signal });
         return buffer.reduce((result, apply) => apply(result), items);
       } finally {
         if (incoming.current === buffer) incoming.current = null;
@@ -95,21 +96,21 @@ export function useChat() {
   }, [socket, events]);
 
   const sendMessage = async (channelId, body) => {
-    const message = await request('messages', auth, {
+    const message = await request(apiRoutes.messages(), auth, {
       method: 'POST', data: { channelId, body: cleanText(body), username },
     });
     events.newMessage(message);
   };
 
   const changeChannel = async ({ action, channelId, name }) => {
-    const resource = action === 'create' ? 'channels' : `channels/${channelId}`;
+    const url = action === 'create' ? apiRoutes.channels() : apiRoutes.channel(channelId);
     if (action === 'remove') {
-      const removed = await request(resource, auth, { method: 'DELETE' });
+      const removed = await request(url, auth, { method: 'DELETE' });
       events.removeChannel(removed);
       return;
     }
 
-    const channel = await request(resource, auth, {
+    const channel = await request(url, auth, {
       method: action === 'create' ? 'POST' : 'PATCH',
       data: { name: cleanText(name) },
     });

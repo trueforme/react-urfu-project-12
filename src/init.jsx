@@ -23,7 +23,7 @@ function App() {
       <title>{t('chat.title')}</title>
       <Header />
       <Container component="main" py="xl">
-        <Suspense fallback={<Text role="status">{t('common.loading')}</Text>}>
+        <Suspense fallback={<Text component="output">{t('common.loading')}</Text>}>
           <Routes>
             <Route path="/" element={token ? <ChatPage /> : <Navigate to="/login" replace />} />
             <Route path="/login" element={<AuthPage key="login" />} />
