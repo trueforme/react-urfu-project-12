@@ -1,26 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Anchor, Button, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core';
 import { hasLength, isNotEmpty, matchesField, useForm } from '@mantine/form';
+import { Trans, useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/auth.js';
 
-const required = isNotEmpty('Обязательное поле');
-const checkUsername = hasLength({ min: 3, max: 20 }, 'От 3 до 20 символов');
-const checkConfirmation = matchesField('password', 'Пароли должны совпадать');
-const signupRules = {
-  username: (value) => required(value) || checkUsername(value),
-  password: (value) => required(value) || (value.length < 6 ? 'Не менее 6 символов' : null),
-  confirmPassword: (value, values) => required(value) || checkConfirmation(value, values),
-};
+const usernameLength = { min: 3, max: 20 };
+const minPasswordLength = 6;
+
+function getValidationRules(t, signup) {
+  const required = isNotEmpty(t('validation.required'));
+  if (!signup) return { username: required, password: required };
+
+  const checkUsername = hasLength(usernameLength, t('validation.length', usernameLength));
+  const checkConfirmation = matchesField('password', t('validation.passwordsMismatch'));
+  const shortPassword = t('validation.passwordLength', { min: minPasswordLength });
+  return {
+    username: (value) => required(value) || checkUsername(value),
+    password: (value) => required(value) || (value.length < minPasswordLength ? shortPassword : null),
+    confirmPassword: (value, values) => required(value) || checkConfirmation(value, values),
+  };
+}
 
 export default function AuthPage({ signup = false }) {
+  const { t } = useTranslation();
   const token = useAuthStore((state) => state.token);
   const setSession = useAuthStore((state) => state.setSession);
   const [error, setError] = useState(null);
   const request = useRef(null);
   const form = useForm({
     initialValues: { username: '', password: '', confirmPassword: '' },
-    validate: signup ? signupRules : { username: required, password: required },
+    validate: getValidationRules(t, signup),
     onValuesChange: () => setError(null),
   });
 
@@ -41,36 +51,34 @@ export default function AuthPage({ signup = false }) {
         signal: AbortSignal.any([controller.signal, AbortSignal.timeout(15000)]),
       });
       if (signup && response.status === 409) {
-        form.setFieldError('username', 'Такой пользователь уже существует');
+        form.setFieldError('username', t('auth.usernameTaken'));
         form.getInputNode('username')?.focus();
         return;
       }
       if (!signup && response.status === 401) {
-        setError('Неверные имя пользователя или пароль');
+        setError('auth.invalidCredentials');
         return;
       }
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const session = await response.json();
-      if (!session.token) throw new Error('В ответе сервера нет токена');
+      if (!session.token) throw new Error(t('auth.missingToken'));
       if (!controller.signal.aborted) setSession(session);
     } catch {
       if (!controller.signal.aborted) {
-        setError(signup
-          ? 'Не удалось зарегистрироваться. Попробуйте ещё раз.'
-          : 'Не удалось выполнить вход. Попробуйте ещё раз.');
+        setError(signup ? 'auth.signupFailed' : 'auth.loginFailed');
       }
     }
   };
 
   return (
     <Stack maw={360} mx="auto">
-      <Title order={1}>{signup ? 'Регистрация' : 'Вход'}</Title>
+      <Title order={1}>{t(signup ? 'auth.signupTitle' : 'auth.loginTitle')}</Title>
       <form noValidate onSubmit={form.onSubmit(handleSubmit, (errors) => {
         form.getInputNode(Object.keys(errors)[0])?.focus();
       })}>
         <Stack>
           <TextInput
-            label="Имя пользователя"
+            label={t('auth.username')}
             name="username"
             autoComplete="username"
             autoFocus
@@ -79,36 +87,36 @@ export default function AuthPage({ signup = false }) {
             {...form.getInputProps('username')}
           />
           <PasswordInput
-            label="Пароль"
+            label={t('auth.password')}
             name="password"
             autoComplete={signup ? 'new-password' : 'current-password'}
-            visibilityToggleButtonProps={{ 'aria-label': 'Показать или скрыть пароль' }}
+            visibilityToggleButtonProps={{ 'aria-label': t('auth.togglePassword') }}
             readOnly={form.submitting}
             required
             {...form.getInputProps('password')}
           />
           {signup && (
             <PasswordInput
-              label="Подтвердите пароль"
+              label={t('auth.confirmPassword')}
               name="confirmPassword"
               autoComplete="new-password"
-              visibilityToggleButtonProps={{ 'aria-label': 'Показать или скрыть подтверждение пароля' }}
+              visibilityToggleButtonProps={{ 'aria-label': t('auth.toggleConfirmation') }}
               readOnly={form.submitting}
               required
               {...form.getInputProps('confirmPassword')}
             />
           )}
-          {error && <Alert color="red" role="alert">{error}</Alert>}
+          {error && <Alert color="red" role="alert">{t(error)}</Alert>}
           <Button type="submit" loading={form.submitting}>
-            {signup ? 'Зарегистрироваться' : 'Войти'}
+            {t(signup ? 'auth.signup' : 'auth.login')}
           </Button>
         </Stack>
       </form>
       <Text ta="center">
-        {signup ? 'Уже есть аккаунт? ' : 'Нет аккаунта? '}
-        <Anchor component={Link} to={signup ? '/login' : '/signup'}>
-          {signup ? 'Войти' : 'Регистрация'}
-        </Anchor>
+        <Trans
+          i18nKey={signup ? 'auth.loginPrompt' : 'auth.signupPrompt'}
+          components={{ action: <Anchor component={Link} to={signup ? '/login' : '/signup'} /> }}
+        />
       </Text>
     </Stack>
   );

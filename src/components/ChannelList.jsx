@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ActionIcon, Button, Group, Menu, Paper, Stack, Text, Title } from '@mantine/core';
+import { useTranslation } from 'react-i18next';
 import { useChatStore } from '../stores/chat.js';
 import ChannelModal from './ChannelModal.jsx';
 
 export default function ChannelList({ channels, activeId, changeChannel, ready }) {
+  const { t } = useTranslation();
   const selectChannel = useChatStore((state) => state.selectChannel);
   const [dialog, setDialog] = useState(null);
   const target = channels.find(({ id }) => id === dialog?.channelId);
@@ -18,18 +20,18 @@ export default function ChannelList({ channels, activeId, changeChannel, ready }
   }, [dialog, target]);
 
   return (
-    <Paper component="nav" aria-label="Каналы" withBorder p="md" w={{ sm: 250 }} miw={0}>
+    <Paper component="nav" aria-label={t('channels.title')} withBorder p="md" w={{ sm: 250 }} miw={0}>
       <Group justify="space-between" mb="sm">
-        <Title order={2}>Каналы</Title>
+        <Title order={2}>{t('channels.title')}</Title>
         <ActionIcon
           size="lg"
           variant="light"
-          aria-label="Добавить канал"
-          title="Добавить канал"
+          aria-label={t('channels.modal.create')}
+          title={t('channels.modal.create')}
           disabled={!ready}
           onClick={() => setDialog({ action: 'create' })}
         >
-          <Text component="span" size="xl">+</Text>
+          <Text component="span" size="xl">{t('channels.addIcon')}</Text>
         </ActionIcon>
       </Group>
       <Stack gap={4} mah={{ base: '25vh', sm: '60vh' }} style={{ overflowY: 'auto' }}>
@@ -41,12 +43,12 @@ export default function ChannelList({ channels, activeId, changeChannel, ready }
               miw={0}
               px="xs"
               justify="start"
-              title={`# ${name}`}
+              title={t('channels.label', { name })}
               aria-pressed={id === activeId}
               variant={id === activeId ? 'filled' : 'subtle'}
               onClick={() => selectChannel(id)}
             >
-              <Text component="span" inherit truncate># {name}</Text>
+              <Text component="span" inherit truncate>{t('channels.label', { name })}</Text>
             </Button>
             {removable && (
               <Menu position="bottom-end" width={180}>
@@ -54,19 +56,19 @@ export default function ChannelList({ channels, activeId, changeChannel, ready }
                   <ActionIcon
                     size="lg"
                     variant="subtle"
-                    aria-label={`Управление каналом ${name}`}
-                    title="Управление каналом"
+                    aria-label={t('channels.manageNamed', { name })}
+                    title={t('channels.manage')}
                     disabled={!ready}
                   >
-                    ⋯
+                    {t('channels.menuIcon')}
                   </ActionIcon>
                 </Menu.Target>
                 <Menu.Dropdown>
                   <Menu.Item onClick={() => setDialog({ action: 'rename', channelId: id })}>
-                    Переименовать
+                    {t('channels.rename')}
                   </Menu.Item>
                   <Menu.Item color="red" onClick={() => setDialog({ action: 'remove', channelId: id })}>
-                    Удалить
+                    {t('channels.remove')}
                   </Menu.Item>
                 </Menu.Dropdown>
               </Menu>

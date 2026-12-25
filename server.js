@@ -1,6 +1,8 @@
 import { parseArgs } from 'node:util';
 import Fastify from 'fastify';
 import chatServer from '@hexlet/chat-server';
+import { createInstance } from 'i18next';
+import i18nOptions from './src/locales/index.js';
 import { channelNameLength, isChannelNameTaken } from './src/channelNames.js';
 
 const { values } = parseArgs({
@@ -11,6 +13,7 @@ const { values } = parseArgs({
   },
 });
 
+const t = await createInstance().init(i18nOptions);
 const app = Fastify();
 const channelsUrl = '/api/v1/channels';
 let channelWrites = Promise.resolve();
@@ -27,17 +30,17 @@ async function changeChannel(request, reply, handler) {
   const { channelId } = request.params;
   if (channelId) {
     const target = channels.find(({ id }) => id === channelId);
-    if (!target) return reply.code(404).send({ error: 'Канал не найден' });
-    if (!target.removable) return reply.code(403).send({ error: 'Канал защищён' });
+    if (!target) return reply.code(404).send({ error: t('channels.notFound') });
+    if (!target.removable) return reply.code(403).send({ error: t('channels.protected') });
   }
 
   if (request.method !== 'DELETE') {
     const name = typeof request.body?.name === 'string' ? request.body.name.trim() : '';
     if (name.length < channelNameLength.min || name.length > channelNameLength.max) {
-      return reply.code(400).send({ error: 'От 3 до 20 символов' });
+      return reply.code(400).send({ error: t('validation.length', channelNameLength) });
     }
     if (isChannelNameTaken(channels, name, channelId)) {
-      return reply.code(409).send({ error: 'Канал с таким именем уже существует' });
+      return reply.code(409).send({ error: t('channels.duplicate') });
     }
     request.body = { name };
   }
@@ -59,4 +62,4 @@ app.addHook('onRoute', (route) => {
 
 await chatServer(app, { staticPath: values.static });
 const address = await app.listen({ host: values.address, port: Number(values.port) });
-console.log(`Сервер чата запущен на ${address}`);
+console.log(t('server.started', { address }));

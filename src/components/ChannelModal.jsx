@@ -2,18 +2,13 @@ import { useRef } from 'react';
 import { Alert, Button, Group, Modal, Stack, Text, TextInput } from '@mantine/core';
 import { hasLength, useForm } from '@mantine/form';
 import { useMutation } from '@tanstack/react-query';
+import { Trans, useTranslation } from 'react-i18next';
 import { channelNameLength, isChannelNameTaken } from '../channelNames.js';
 
-const titles = {
-  create: 'Добавить канал',
-  rename: 'Переименовать канал',
-  remove: 'Удалить канал',
-};
-
-const checkLength = hasLength(channelNameLength, 'От 3 до 20 символов');
-const duplicateError = 'Канал с таким именем уже существует';
-
 export default function ChannelModal({ action, channel, channels, changeChannel, ready, onClose }) {
+  const { t } = useTranslation();
+  const checkLength = hasLength(channelNameLength, t('validation.length', channelNameLength));
+  const duplicateError = t('channels.duplicate');
   const removing = action === 'remove';
   const input = useRef(null);
   const form = useForm({
@@ -45,22 +40,25 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
     <Modal
       opened
       centered
-      title={titles[action]}
+      title={t(`channels.modal.${action}`)}
       onClose={onClose}
       closeOnClickOutside={!pending}
       closeOnEscape={!pending}
-      closeButtonProps={{ 'aria-label': 'Закрыть', disabled: pending }}
+      closeButtonProps={{ 'aria-label': t('common.close'), disabled: pending }}
     >
       <form onSubmit={form.onSubmit(handleSubmit, () => input.current?.focus())}>
         <Stack>
           {removing ? (
             <Text style={{ overflowWrap: 'anywhere' }}>
-              Удалить канал <strong># {channel.name}</strong> и все его сообщения?
+              <Trans
+                i18nKey="channels.confirmRemoval"
+                values={{ channel: t('channels.label', { name: channel.name }) }}
+              />
             </Text>
           ) : (
             <TextInput
               ref={input}
-              label="Имя канала"
+              label={t('channels.name')}
               name="name"
               autoComplete="off"
               data-autofocus
@@ -69,13 +67,13 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
               onFocus={(event) => event.target.select()}
             />
           )}
-          {!ready && <Alert color="yellow">Нет связи с сервером. Подключаемся…</Alert>}
+          {!ready && <Alert color="yellow">{t('common.reconnecting')}</Alert>}
           {mutation.isError && mutation.error.status !== 409 && (
-            <Alert color="red" role="alert">Не удалось выполнить действие. Попробуйте ещё раз.</Alert>
+            <Alert color="red" role="alert">{t('channels.changeFailed')}</Alert>
           )}
           <Group justify="flex-end">
             <Button type="button" variant="default" disabled={pending} onClick={onClose}>
-              Отменить
+              {t('common.cancel')}
             </Button>
             <Button
               type="submit"
@@ -84,7 +82,7 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
               disabled={!ready}
               loading={pending}
             >
-              {removing ? 'Удалить' : 'Отправить'}
+              {t(removing ? 'channels.remove' : 'common.send')}
             </Button>
           </Group>
         </Stack>
