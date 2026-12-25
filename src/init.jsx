@@ -3,7 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Anchor, Container, MantineProvider, Text, Title } from '@mantine/core';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import '@mantine/core/styles.css';
-import LoginPage from './pages/LoginPage.jsx';
+import Header from './components/Header.jsx';
+import AuthPage from './pages/AuthPage.jsx';
 import { SocketContext } from './hooks/useChat.js';
 import { useAuthStore } from './stores/auth.js';
 
@@ -25,22 +26,22 @@ export default async function init(socket) {
     <SocketContext.Provider value={socket}>
       <MantineProvider>
         <BrowserRouter>
-          <Container component="main" py="xl">
-            <Routes>
-              <Route path="/" element={(
-                <QueryClientProvider client={queryClient}>
-                  <ProtectedChat />
-                </QueryClientProvider>
-              )} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="*" element={(
-                <>
-                  <Title order={1}>404 — Страница не найдена</Title>
-                  <Anchor component={Link} to="/">На главную</Anchor>
-                </>
-              )} />
-            </Routes>
-          </Container>
+          <QueryClientProvider client={queryClient}>
+            <Header />
+            <Container component="main" py="xl">
+              <Routes>
+                <Route path="/" element={<ProtectedChat />} />
+                <Route path="/login" element={<AuthPage key="login" />} />
+                <Route path="/signup" element={<AuthPage key="signup" signup />} />
+                <Route path="*" element={(
+                  <>
+                    <Title order={1}>404 — Страница не найдена</Title>
+                    <Anchor component={Link} to="/">На главную</Anchor>
+                  </>
+                )} />
+              </Routes>
+            </Container>
+          </QueryClientProvider>
         </BrowserRouter>
       </MantineProvider>
     </SocketContext.Provider>
