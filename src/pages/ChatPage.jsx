@@ -3,6 +3,7 @@ import {
   Alert, Box, Button, Flex, Group, Paper, ScrollArea, Stack, Text, TextInput, Title,
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import ChannelList from '../components/ChannelList.jsx';
 import { useChat } from '../hooks/useChat.js';
 import { useChatStore } from '../stores/chat.js';
 
@@ -26,6 +27,7 @@ function MessageForm({ channelId, sendMessage, ready }) {
       <Group align="end" wrap="nowrap">
         <TextInput
           ref={input}
+          autoFocus
           label="Новое сообщение"
           autoComplete="off"
           flex={1}
@@ -61,9 +63,8 @@ function MessageList({ messages }) {
 }
 
 export default function ChatPage() {
-  const { channels, messages, sendMessage, ready } = useChat();
+  const { channels, messages, sendMessage, changeChannel, ready } = useChat();
   const currentChannelId = useChatStore((state) => state.currentChannelId);
-  const selectChannel = useChatStore((state) => state.selectChannel);
 
   const status = !ready ? (
     <Alert color="yellow" role="status">Нет связи с сервером. Подключаемся…</Alert>
@@ -90,22 +91,16 @@ export default function ChatPage() {
       <Title order={1}>Чат</Title>
       {status}
       <Flex gap="md" direction={{ base: 'column', sm: 'row' }}>
-        <Paper component="nav" aria-label="Каналы" withBorder p="md" w={{ sm: 220 }}>
-          <Stack gap="xs">
-            <Title order={2}>Каналы</Title>
-            {channels.data.map(({ id, name }) => (
-              <Button key={id} onClick={() => selectChannel(id)}
-                aria-pressed={id === activeChannel?.id}
-                variant={id === activeChannel?.id ? 'filled' : 'subtle'}>
-                # {name}
-              </Button>
-            ))}
-          </Stack>
-        </Paper>
+        <ChannelList
+          channels={channels.data}
+          activeId={activeChannel?.id}
+          changeChannel={changeChannel}
+          ready={ready}
+        />
         <Paper component="section" withBorder p="md" flex={1} miw={0}>
           {activeChannel ? (
             <Stack>
-              <Title order={2}># {activeChannel.name}</Title>
+              <Title order={2} style={{ overflowWrap: 'anywhere' }}># {activeChannel.name}</Title>
               <MessageList messages={visibleMessages} />
               <MessageForm
                 key={activeChannel.id}

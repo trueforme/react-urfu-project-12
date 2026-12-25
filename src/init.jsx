@@ -1,15 +1,22 @@
+import { lazy, Suspense } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import ChatPage from './pages/ChatPage.jsx';
-import { Anchor, Container, MantineProvider, Title } from '@mantine/core';
+import { Anchor, Container, MantineProvider, Text, Title } from '@mantine/core';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import '@mantine/core/styles.css';
 import LoginPage from './pages/LoginPage.jsx';
 import { SocketContext } from './hooks/useChat.js';
 import { useAuthStore } from './stores/auth.js';
 
+const ChatPage = lazy(() => import('./pages/ChatPage.jsx'));
+
 function ProtectedChat() {
   const token = useAuthStore((state) => state.token);
-  return token ? <ChatPage /> : <Navigate to="/login" replace />;
+  if (!token) return <Navigate to="/login" replace />;
+  return (
+    <Suspense fallback={<Text role="status">Загрузка чата…</Text>}>
+      <ChatPage />
+    </Suspense>
+  );
 }
 
 export default async function init(socket) {
