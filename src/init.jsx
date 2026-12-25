@@ -1,13 +1,11 @@
-import { createContext } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import ChatPage from './pages/ChatPage.jsx';
 import { Anchor, Container, MantineProvider, Title } from '@mantine/core';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import '@mantine/core/styles.css';
 import LoginPage from './pages/LoginPage.jsx';
+import { SocketContext } from './hooks/useChat.js';
 import { useAuthStore } from './stores/auth.js';
-
-export const SocketContext = createContext(null);
 
 function ProtectedChat() {
   const token = useAuthStore((state) => state.token);
