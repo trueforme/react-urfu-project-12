@@ -5,6 +5,7 @@ import { notifications } from '@mantine/notifications';
 import { useMutation } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { channelNameLength, isChannelNameTaken } from '../channelNames.js';
+import { cleanText } from '../profanity.js';
 
 export default function ChannelModal({ action, channel, channels, changeChannel, ready, onClose }) {
   const { t } = useTranslation();
@@ -17,7 +18,7 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
     validate: {
       name: (value) => {
         if (removing) return null;
-        const duplicate = isChannelNameTaken(channels, value, channel?.id);
+        const duplicate = isChannelNameTaken(channels, cleanText(value), channel?.id);
         return checkLength(value) || (duplicate ? duplicateError : null);
       },
     },

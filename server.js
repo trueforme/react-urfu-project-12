@@ -4,6 +4,7 @@ import chatServer from '@hexlet/chat-server';
 import { createInstance } from 'i18next';
 import i18nOptions from './src/locales/index.js';
 import { channelNameLength, isChannelNameTaken } from './src/channelNames.js';
+import { cleanText } from './src/profanity.js';
 
 const { values } = parseArgs({
   options: {
@@ -35,7 +36,7 @@ async function changeChannel(request, reply, handler) {
   }
 
   if (request.method !== 'DELETE') {
-    const name = typeof request.body?.name === 'string' ? request.body.name.trim() : '';
+    const name = typeof request.body?.name === 'string' ? cleanText(request.body.name.trim()) : '';
     if (name.length < channelNameLength.min || name.length > channelNameLength.max) {
       return reply.code(400).send({ error: t('validation.length', channelNameLength) });
     }
@@ -47,6 +48,12 @@ async function changeChannel(request, reply, handler) {
 
   return handler.call(app, request, reply);
 }
+
+app.addHook('preHandler', async (request) => {
+  if (!['POST', 'PATCH'].includes(request.method)) return;
+  if (!request.routeOptions.url.startsWith('/api/v1/messages')) return;
+  if (typeof request.body?.body === 'string') request.body.body = cleanText(request.body.body);
+});
 
 app.addHook('onRoute', (route) => {
   if (![channelsUrl, `${channelsUrl}/:channelId`].includes(route.url)) return;

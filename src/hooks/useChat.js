@@ -1,6 +1,7 @@
 import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { SocketContext } from '../components/SocketProvider.jsx';
+import { cleanText } from '../profanity.js';
 import { useAuthStore } from '../stores/auth.js';
 import { useChatStore } from '../stores/chat.js';
 
@@ -95,7 +96,7 @@ export function useChat() {
 
   const sendMessage = async (channelId, body) => {
     const message = await request('messages', token, {
-      method: 'POST', data: { channelId, body, username },
+      method: 'POST', data: { channelId, body: cleanText(body), username },
     });
     events.newMessage(message);
   };
@@ -110,7 +111,7 @@ export function useChat() {
 
     const channel = await request(resource, token, {
       method: action === 'create' ? 'POST' : 'PATCH',
-      data: { name },
+      data: { name: cleanText(name) },
     });
     const queryKey = ['chat', username, 'channels'];
     const cached = queryClient.getQueryData(queryKey)?.find(({ id }) => id === channel.id);
