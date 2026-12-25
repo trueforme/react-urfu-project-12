@@ -13,7 +13,7 @@ export default {
     home: 'На главную',
   },
   notifications: {
-    networkError: 'Ошибка сети',
+    networkError: 'Ошибка соединения',
     channel: {
       create: 'Канал создан',
       rename: 'Канал переименован',
@@ -23,6 +23,7 @@ export default {
   auth: {
     loginTitle: 'Вход',
     signupTitle: 'Регистрация',
+    nickname: 'Ваш ник',
     username: 'Имя пользователя',
     password: 'Пароль',
     confirmPassword: 'Подтвердите пароль',

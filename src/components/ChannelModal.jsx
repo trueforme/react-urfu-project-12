@@ -6,9 +6,12 @@ import { useMutation } from '@tanstack/react-query';
 import { Trans, useTranslation } from 'react-i18next';
 import { channelNameLength, isChannelNameTaken } from '../channelNames.js';
 import { cleanText } from '../profanity.js';
+import { useStores } from '../stores/index.js';
+import { useErrorNotification } from '../hooks/useErrorNotification.js';
 
 export default function ChannelModal({ action, channel, channels, changeChannel, ready, onClose }) {
   const { t } = useTranslation();
+  const { notifications: store } = useStores();
   const checkLength = hasLength(channelNameLength, t('validation.length', channelNameLength));
   const duplicateError = t('channels.duplicate');
   const removing = action === 'remove';
@@ -33,7 +36,7 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
         role: 'status',
         message: t(`notifications.channel.${action}`),
         closeButtonProps: { 'aria-label': t('common.close') },
-      });
+      }, store);
     },
     onError: (error) => {
       if (error.status === 409) form.setFieldError('name', duplicateError);
@@ -41,6 +44,8 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
     },
   });
   const pending = mutation.isPending;
+  const failed = mutation.isError && mutation.error.status !== 409;
+  useErrorNotification(ready && failed);
   const handleSubmit = ({ name }) => {
     if (!ready || pending) return;
     mutation.mutate({ action, channelId: channel?.id, name: name.trim() }, { onSuccess: onClose });
@@ -78,7 +83,7 @@ export default function ChannelModal({ action, channel, channels, changeChannel,
             />
           )}
           {!ready && <Alert color="yellow">{t('common.reconnecting')}</Alert>}
-          {mutation.isError && mutation.error.status !== 409 && (
+          {failed && (
             <Alert color="red" role="alert">{t('channels.changeFailed')}</Alert>
           )}
           <Group justify="flex-end">

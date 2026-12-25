@@ -3,7 +3,8 @@ import { Alert, Anchor, Button, PasswordInput, Stack, Text, TextInput, Title } f
 import { hasLength, isNotEmpty, matchesField, useForm } from '@mantine/form';
 import { Trans, useTranslation } from 'react-i18next';
 import { Link, Navigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/auth.js';
+import { useAuthStore } from '../stores/index.js';
+import { useErrorNotification } from '../hooks/useErrorNotification.js';
 
 const usernameLength = { min: 3, max: 20 };
 const minPasswordLength = 6;
@@ -27,6 +28,7 @@ export default function AuthPage({ signup = false }) {
   const token = useAuthStore((state) => state.token);
   const setSession = useAuthStore((state) => state.setSession);
   const [error, setError] = useState(null);
+  useErrorNotification(error === 'auth.signupFailed' || error === 'auth.loginFailed');
   const request = useRef(null);
   const form = useForm({
     initialValues: { username: '', password: '', confirmPassword: '' },
@@ -63,8 +65,9 @@ export default function AuthPage({ signup = false }) {
       const session = await response.json();
       if (!session.token) throw new Error(t('auth.missingToken'));
       if (!controller.signal.aborted) setSession(session);
-    } catch {
+    } catch (error) {
       if (!controller.signal.aborted) {
+        if (import.meta.env.DEV) console.error(error);
         setError(signup ? 'auth.signupFailed' : 'auth.loginFailed');
       }
     }
@@ -78,7 +81,8 @@ export default function AuthPage({ signup = false }) {
       })}>
         <Stack>
           <TextInput
-            label={t('auth.username')}
+            label={t(signup ? 'auth.username' : 'auth.nickname')}
+            withAsterisk={false}
             name="username"
             autoComplete="username"
             autoFocus
@@ -88,6 +92,7 @@ export default function AuthPage({ signup = false }) {
           />
           <PasswordInput
             label={t('auth.password')}
+            withAsterisk={false}
             name="password"
             autoComplete={signup ? 'new-password' : 'current-password'}
             visibilityToggleButtonProps={{ 'aria-label': t('auth.togglePassword') }}
@@ -98,6 +103,7 @@ export default function AuthPage({ signup = false }) {
           {signup && (
             <PasswordInput
               label={t('auth.confirmPassword')}
+              withAsterisk={false}
               name="confirmPassword"
               autoComplete="new-password"
               visibilityToggleButtonProps={{ 'aria-label': t('auth.toggleConfirmation') }}

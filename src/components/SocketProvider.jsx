@@ -22,7 +22,7 @@ export default function SocketProvider({ socket, children }) {
     };
   }, [socket]);
 
-  useErrorNotification('notifications.networkError', !online || status === 'disconnected');
+  useErrorNotification(!online || status === 'disconnected');
 
   const ready = online && status === 'connected';
   return <SocketContext.Provider value={{ socket, ready }}>{children}</SocketContext.Provider>;

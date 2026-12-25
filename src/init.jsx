@@ -3,13 +3,13 @@ import { createInstance } from 'i18next';
 import { I18nextProvider, initReactI18next, useTranslation } from 'react-i18next';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Anchor, Container, MantineProvider, Text, Title } from '@mantine/core';
-import { Notifications } from '@mantine/notifications';
+import { Notifications, notifications } from '@mantine/notifications';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import '@mantine/core/styles.css';
 import '@mantine/notifications/styles.css';
 import Header from './components/Header.jsx';
 import SocketProvider from './components/SocketProvider.jsx';
-import { useAuthStore } from './stores/auth.js';
+import { createStores, StoresContext, useAuthStore } from './stores/index.js';
 import i18nOptions from './locales/index.js';
 
 const AuthPage = lazy(() => import('./pages/AuthPage.jsx'));
@@ -45,17 +45,28 @@ export default async function init(socket) {
   const i18n = createInstance();
   await i18n.use(initReactI18next).init(i18nOptions);
   const queryClient = new QueryClient();
+  const stores = createStores();
+  stores.auth.subscribe(({ token }, previous) => {
+    if (previous.token && !token) {
+      stores.chat.getState().selectChannel(null);
+      queryClient.clear();
+      notifications.clean(stores.notifications);
+    }
+  });
+
   return (
     <I18nextProvider i18n={i18n}>
       <MantineProvider>
-        <Notifications limit={3} containerWidth={340} />
-        <SocketProvider socket={socket}>
-          <BrowserRouter>
-            <QueryClientProvider client={queryClient}>
-              <App />
-            </QueryClientProvider>
-          </BrowserRouter>
-        </SocketProvider>
+        <StoresContext.Provider value={stores}>
+          <Notifications store={stores.notifications} limit={3} containerWidth={340} />
+          <SocketProvider socket={socket}>
+            <BrowserRouter>
+              <QueryClientProvider client={queryClient}>
+                <App />
+              </QueryClientProvider>
+            </BrowserRouter>
+          </SocketProvider>
+        </StoresContext.Provider>
       </MantineProvider>
     </I18nextProvider>
   );

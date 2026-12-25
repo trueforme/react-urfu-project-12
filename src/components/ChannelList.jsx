@@ -1,23 +1,16 @@
-import { useEffect, useRef, useState } from 'react';
-import { ActionIcon, Button, Group, Menu, Paper, Stack, Text, Title } from '@mantine/core';
+import { useEffect, useRef } from 'react';
+import { ActionIcon, Button, Group, Menu, Paper, Stack, Text, Title, VisuallyHidden } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
-import { useChatStore } from '../stores/chat.js';
-import ChannelModal from './ChannelModal.jsx';
+import { useChatStore } from '../stores/index.js';
 
-export default function ChannelList({ channels, activeId, changeChannel, ready }) {
+export default function ChannelList({ channels, activeId, onOpen, ready }) {
   const { t } = useTranslation();
   const selectChannel = useChatStore((state) => state.selectChannel);
-  const [dialog, setDialog] = useState(null);
-  const target = channels.find(({ id }) => id === dialog?.channelId);
   const activeButton = useRef(null);
 
   useEffect(() => {
     activeButton.current?.scrollIntoView({ block: 'nearest' });
   }, [activeId]);
-
-  useEffect(() => {
-    if (dialog?.channelId && !target) setDialog(null);
-  }, [dialog, target]);
 
   return (
     <Paper component="nav" aria-label={t('channels.title')} withBorder p="md" w={{ sm: 250 }} miw={0}>
@@ -26,10 +19,9 @@ export default function ChannelList({ channels, activeId, changeChannel, ready }
         <ActionIcon
           size="lg"
           variant="light"
-          aria-label={t('channels.modal.create')}
           title={t('channels.modal.create')}
           disabled={!ready}
-          onClick={() => setDialog({ action: 'create' })}
+          onClick={() => onOpen({ action: 'create' })}
         >
           <Text component="span" size="xl">{t('channels.addIcon')}</Text>
         </ActionIcon>
@@ -56,18 +48,18 @@ export default function ChannelList({ channels, activeId, changeChannel, ready }
                   <ActionIcon
                     size="lg"
                     variant="subtle"
-                    aria-label={t('channels.manageNamed', { name })}
-                    title={t('channels.manage')}
+                    title={t('channels.manageNamed', { name })}
                     disabled={!ready}
                   >
-                    {t('channels.menuIcon')}
+                    <VisuallyHidden>{t('channels.manage')}</VisuallyHidden>
+                    <span aria-hidden="true">{t('channels.menuIcon')}</span>
                   </ActionIcon>
                 </Menu.Target>
                 <Menu.Dropdown>
-                  <Menu.Item onClick={() => setDialog({ action: 'rename', channelId: id })}>
+                  <Menu.Item onClick={() => onOpen({ action: 'rename', channelId: id })}>
                     {t('channels.rename')}
                   </Menu.Item>
-                  <Menu.Item color="red" onClick={() => setDialog({ action: 'remove', channelId: id })}>
+                  <Menu.Item color="red" onClick={() => onOpen({ action: 'remove', channelId: id })}>
                     {t('channels.remove')}
                   </Menu.Item>
                 </Menu.Dropdown>
@@ -76,16 +68,6 @@ export default function ChannelList({ channels, activeId, changeChannel, ready }
           </Group>
         ))}
       </Stack>
-      {dialog && (dialog.action === 'create' || target?.removable) && (
-        <ChannelModal
-          action={dialog.action}
-          channel={target}
-          channels={channels}
-          changeChannel={changeChannel}
-          ready={ready}
-          onClose={() => setDialog(null)}
-        />
-      )}
     </Paper>
   );
 }

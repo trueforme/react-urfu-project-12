@@ -1,21 +1,15 @@
 import { Anchor, Box, Button, Container, Group, Text } from '@mantine/core';
-import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuthStore } from '../stores/auth.js';
-import { useChatStore } from '../stores/chat.js';
+import { useAuthStore } from '../stores/index.js';
 
 export default function Header() {
   const { t } = useTranslation();
   const { username, token, clearSession } = useAuthStore();
-  const selectChannel = useChatStore((state) => state.selectChannel);
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
   const handleLogout = () => {
     clearSession();
-    selectChannel(null);
-    queryClient.clear();
     navigate('/login', { replace: true });
   };
 
